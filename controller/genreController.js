@@ -50,7 +50,37 @@ async function create(req, res) {
   }
 }
 
+async function update(req, res) {
+  try {
+    const { id } = req.params;
+    const { nama, deskripsi } = req.body || {};
+
+    const genre = await Genre.findByPk(id);
+
+    if (!genre) {
+      return res.status(404).json({
+        message: "Genre tidak ditemukan."
+      });
+    }
+
+    await genre.update({
+      nama: nama ?? genre.nama,
+      deskripsi: deskripsi !== undefined ? deskripsi : genre.deskripsi
+    });
+
+    return res.status(200).json({
+      message: "Genre berhasil diperbarui.",
+      data: genre
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: error.message
+    });
+  }
+}
+
 module.exports = {
   getAll,
-  create
+  create,
+  update
 };
